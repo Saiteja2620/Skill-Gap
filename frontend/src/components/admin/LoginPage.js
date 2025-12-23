@@ -26,8 +26,15 @@ export default function AdminLoginPage() {
         localStorage.setItem('user', JSON.stringify(data.user));
         navigate("/admin");
       } else {
-        const error = await response.json();
-        setError(error.detail || "Invalid credentials");
+        const errorData = await response.json();
+        // Handle FastAPI validation errors (array of error objects)
+        if (Array.isArray(errorData.detail)) {
+          setError(errorData.detail.map(e => e.msg || JSON.stringify(e)).join(', ') || "Invalid credentials");
+        } else if (typeof errorData.detail === 'string') {
+          setError(errorData.detail);
+        } else {
+          setError("Invalid credentials");
+        }
       }
     } catch (error) {
       setError("Login failed. Please try again.");

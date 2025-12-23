@@ -206,7 +206,14 @@ export default function EnhancedAdminDashboard() {
         alert(`Successfully deleted all data for ${studentName}`);
       } else {
         const errorData = await res.json().catch(() => ({ detail: 'Unknown error' }));
-        alert(`Failed to delete student data: ${errorData.detail || 'Unknown error'}`);
+        // Handle FastAPI validation errors (array of error objects)
+        let errorMessage = 'Unknown error';
+        if (Array.isArray(errorData.detail)) {
+          errorMessage = errorData.detail.map(e => e.msg || JSON.stringify(e)).join(', ');
+        } else if (typeof errorData.detail === 'string') {
+          errorMessage = errorData.detail;
+        }
+        alert(`Failed to delete student data: ${errorMessage}`);
       }
     } catch (e) {
       console.error('Failed to delete student:', e);

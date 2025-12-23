@@ -34,7 +34,19 @@ export default function UploadResume({ onUploaded }) {
       
       onUploaded(res.data);
     } catch (error) {
-      setError("Upload failed. Please try again.");
+      // Handle axios error responses
+      if (error.response?.data?.detail) {
+        const errorDetail = error.response.data.detail;
+        if (Array.isArray(errorDetail)) {
+          setError(errorDetail.map(e => e.msg || JSON.stringify(e)).join(', ') || "Upload failed. Please try again.");
+        } else if (typeof errorDetail === 'string') {
+          setError(errorDetail);
+        } else {
+          setError("Upload failed. Please try again.");
+        }
+      } else {
+        setError("Upload failed. Please try again.");
+      }
       console.error("Upload error:", error);
     } finally {
       setIsUploading(false);
